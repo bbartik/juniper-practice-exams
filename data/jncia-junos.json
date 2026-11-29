@@ -1,0 +1,671 @@
+{
+  "exam": "jncia-junos",
+  "objectives": [
+    { "id": "net", "name": "Networking Fundamentals" },
+    { "id": "os", "name": "Junos OS Fundamentals" },
+    { "id": "ui", "name": "User Interfaces" },
+    { "id": "cfg", "name": "Configuration Basics" },
+    { "id": "ops", "name": "Operational Monitoring and Maintenance" },
+    { "id": "rt", "name": "Routing Fundamentals" },
+    { "id": "pol", "name": "Routing Policy and Firewall Filters" }
+  ],
+  "questions": [
+    {
+      "id": "net-001",
+      "objective": "net",
+      "question": "A 24-port Ethernet switch has all ports in the default VLAN. How many collision domains and broadcast domains does it create?",
+      "options": [
+        "1 collision domain, 1 broadcast domain",
+        "24 collision domains, 1 broadcast domain",
+        "24 collision domains, 24 broadcast domains",
+        "1 collision domain, 24 broadcast domains"
+      ],
+      "answer": [1],
+      "explanation": "Each switch port is its own collision domain. With every port in one VLAN, the switch floods broadcasts out all ports, so there is a single broadcast domain."
+    },
+    {
+      "id": "net-002",
+      "objective": "net",
+      "question": "Which device type separates broadcast domains by default?",
+      "options": ["Hub", "Repeater", "Layer 2 switch", "Router"],
+      "answer": [3],
+      "explanation": "Routers don't forward Layer 2 broadcasts between interfaces, so each routed interface is its own broadcast domain."
+    },
+    {
+      "id": "net-003",
+      "objective": "net",
+      "question": "How many usable host addresses does a /27 IPv4 subnet provide?",
+      "options": ["14", "30", "32", "62"],
+      "answer": [1],
+      "explanation": "A /27 leaves 5 host bits: 2^5 = 32 addresses, minus the network and broadcast addresses = 30 usable."
+    },
+    {
+      "id": "net-004",
+      "objective": "net",
+      "question": "A router has routes to 10.1.0.0/16, 10.1.1.0/24, and 10.1.1.0/25. Which route is used for a packet destined to 10.1.1.200?",
+      "options": ["10.1.0.0/16", "10.1.1.0/24", "10.1.1.0/25", "The packet is dropped"],
+      "answer": [1],
+      "explanation": "10.1.1.0/25 covers only .0–.127, so it doesn't match .200. Of the remaining matches, the longest prefix is the /24."
+    },
+    {
+      "id": "net-005",
+      "objective": "net",
+      "question": "What does ARP do on an IPv4 Ethernet network?",
+      "options": [
+        "Resolves a hostname to an IP address",
+        "Resolves a known IP address to a MAC address",
+        "Assigns IP addresses to hosts dynamically",
+        "Resolves a MAC address to a switch port"
+      ],
+      "answer": [1],
+      "explanation": "ARP maps a next-hop IPv4 address to its Layer 2 MAC address so the frame can be built. DNS handles names and DHCP handles address assignment."
+    },
+    {
+      "id": "net-006",
+      "objective": "net",
+      "question": "Which summary route most efficiently covers 192.168.16.0/24 through 192.168.19.0/24?",
+      "options": ["192.168.16.0/21", "192.168.16.0/22", "192.168.16.0/23", "192.168.0.0/16"],
+      "answer": [1],
+      "explanation": "Four contiguous /24s starting on a boundary divisible by 4 (16) summarize to a /22: 192.168.16.0–192.168.19.255."
+    },
+    {
+      "id": "net-007",
+      "objective": "net",
+      "type": "multi",
+      "question": "Which two statements about TCP are correct? (Choose two.)",
+      "options": [
+        "It is connection-oriented and uses a three-way handshake",
+        "It provides no delivery guarantees",
+        "It uses sequence numbers and acknowledgments for reliable delivery",
+        "It operates at Layer 3 of the OSI model"
+      ],
+      "answer": [0, 2],
+      "explanation": "TCP is a Layer 4, connection-oriented protocol (SYN, SYN-ACK, ACK) that uses sequence numbers and ACKs for reliability. UDP is the protocol with no delivery guarantees."
+    },
+    {
+      "id": "net-008",
+      "objective": "net",
+      "question": "How long is an IPv6 address?",
+      "options": ["32 bits", "48 bits", "64 bits", "128 bits"],
+      "answer": [3],
+      "explanation": "IPv6 addresses are 128 bits, usually written as eight groups of 16-bit hex values."
+    },
+    {
+      "id": "os-001",
+      "objective": "os",
+      "question": "Which Junos component runs the routing protocols and maintains the routing table?",
+      "options": ["Packet Forwarding Engine (PFE)", "Routing Engine (RE)", "Physical Interface Card (PIC)", "Switch fabric"],
+      "answer": [1],
+      "explanation": "The RE is the control plane: it runs routing protocols, the CLI, and management daemons, and builds the routing table. It then pushes a forwarding table to the PFE."
+    },
+    {
+      "id": "os-002",
+      "objective": "os",
+      "question": "Where is transit traffic forwarded on a Junos device?",
+      "options": [
+        "On the Routing Engine, after a route lookup",
+        "On the Packet Forwarding Engine, using its copy of the forwarding table",
+        "On the Routing Engine for the first packet, then on the PFE",
+        "On the management interface"
+      ],
+      "answer": [1],
+      "explanation": "Transit traffic passes through the device and is forwarded entirely in the PFE. Only exception traffic is sent up to the RE."
+    },
+    {
+      "id": "os-003",
+      "objective": "os",
+      "type": "multi",
+      "question": "Which two are examples of exception traffic sent to the Routing Engine? (Choose two.)",
+      "options": [
+        "An SSH session to the device's loopback address",
+        "An HTTP flow between two hosts on different subnets",
+        "OSPF hello packets received on an interface",
+        "A file transfer passing through the device"
+      ],
+      "answer": [0, 2],
+      "explanation": "Traffic addressed to the device itself (management sessions, routing protocol packets) is exception traffic handled by the RE. Traffic passing between hosts is transit traffic."
+    },
+    {
+      "id": "os-004",
+      "objective": "os",
+      "question": "What is a key benefit of separating the control plane and forwarding plane in Junos?",
+      "options": [
+        "The PFE can run routing protocols if the RE fails",
+        "Heavy control-plane load doesn't directly slow packet forwarding",
+        "The device needs only one configuration file",
+        "Transit traffic can be logged by the RE"
+      ],
+      "answer": [1],
+      "explanation": "Because the PFE forwards on its own using the forwarding table, a busy RE (say, during route churn) doesn't directly slow forwarding."
+    },
+    {
+      "id": "os-005",
+      "objective": "os",
+      "question": "Which Junos daemon handles the CLI and the configuration database?",
+      "options": ["rpd", "chassisd", "mgd", "dcd"],
+      "answer": [2],
+      "explanation": "mgd (management daemon) handles CLI sessions and configuration. rpd runs routing protocols, chassisd manages hardware, and dcd configures interfaces."
+    },
+    {
+      "id": "os-006",
+      "objective": "os",
+      "question": "Which daemon runs the routing protocols such as OSPF and BGP?",
+      "options": ["mgd", "rpd", "snmpd", "chassisd"],
+      "answer": [1],
+      "explanation": "rpd (routing protocol daemon) runs the routing protocols and maintains the routing tables on the RE."
+    },
+    {
+      "id": "os-007",
+      "objective": "os",
+      "question": "Classic Junos OS runs on which underlying operating system?",
+      "options": ["Linux", "FreeBSD", "Windows Embedded", "VxWorks"],
+      "answer": [1],
+      "explanation": "Classic Junos OS is built on FreeBSD. Junos OS Evolved, used on some newer platforms, runs on Linux."
+    },
+    {
+      "id": "os-008",
+      "objective": "os",
+      "question": "What does the Routing Engine send to the Packet Forwarding Engine?",
+      "options": [
+        "The full routing table, including inactive routes",
+        "The forwarding table, built from active routes",
+        "Only static routes",
+        "The candidate configuration"
+      ],
+      "answer": [1],
+      "explanation": "The RE picks the active route for each prefix and builds the forwarding table from those routes, then copies it to the PFE."
+    },
+    {
+      "id": "ui-001",
+      "objective": "ui",
+      "question": "Which prompt shows that a user is in configuration mode?",
+      "options": ["user@router>", "user@router#", "user@router$", "user@router%"],
+      "answer": [1],
+      "explanation": "> means operational mode and # means configuration mode. % is the shell prompt you see when logged in as root before starting the CLI."
+    },
+    {
+      "id": "ui-002",
+      "objective": "ui",
+      "question": "From configuration mode, how do you run an operational command such as show interfaces terse without leaving configuration mode?",
+      "options": ["exec show interfaces terse", "do show interfaces terse", "run show interfaces terse", "op show interfaces terse"],
+      "answer": [2],
+      "explanation": "Junos uses the run prefix. do is the Cisco IOS equivalent."
+    },
+    {
+      "id": "ui-003",
+      "objective": "ui",
+      "question": "Which command shows the configuration as a list of set commands?",
+      "options": [
+        "show configuration | display set",
+        "show configuration | display xml",
+        "show configuration set",
+        "show configuration | format set"
+      ],
+      "answer": [0],
+      "explanation": "| display set turns the hierarchy into flat set commands, which is handy for copying config between devices."
+    },
+    {
+      "id": "ui-004",
+      "objective": "ui",
+      "question": "In configuration mode, which command shows the differences between the candidate and the active configuration?",
+      "options": ["show | compare", "show | diff", "compare candidate active", "show changes"],
+      "answer": [0],
+      "explanation": "show | compare lists uncommitted changes, with + for additions and - for deletions. show | compare rollback n compares against an older version."
+    },
+    {
+      "id": "ui-005",
+      "objective": "ui",
+      "question": "What is the difference between the spacebar and the Tab key for command completion?",
+      "options": [
+        "There is no difference",
+        "Tab also completes user-defined names such as policy or filter names; spacebar completes only command keywords",
+        "The spacebar completes user-defined names; Tab completes only keywords",
+        "Tab works only in operational mode"
+      ],
+      "answer": [1],
+      "explanation": "The spacebar completes built-in command keywords. Tab completes those too, plus user-defined names like interfaces, policies, and filters."
+    },
+    {
+      "id": "ui-006",
+      "objective": "ui",
+      "question": "You are at [edit protocols ospf area 0.0.0.0]. Which command takes you straight to the top of the hierarchy?",
+      "options": ["up", "exit", "top", "quit"],
+      "answer": [2],
+      "explanation": "top jumps to [edit]. up moves one level up, and exit moves up one level (or leaves configuration mode if you're already at the top)."
+    },
+    {
+      "id": "ui-007",
+      "objective": "ui",
+      "question": "Which pipe option shows only output lines that contain a given string?",
+      "options": ["| find", "| match", "| except", "| count"],
+      "answer": [1],
+      "explanation": "| match shows matching lines, | except hides them, | find starts the output at the first match, and | count counts lines."
+    },
+    {
+      "id": "ui-008",
+      "objective": "ui",
+      "question": "What does configure exclusive do?",
+      "options": [
+        "Gives the user a private copy of the candidate configuration",
+        "Locks the candidate configuration so other users can't commit changes",
+        "Opens a read-only view of the configuration",
+        "Discards all uncommitted changes from other users"
+      ],
+      "answer": [1],
+      "explanation": "configure exclusive locks the configuration so other users can't make changes. configure private gives each user their own copy of the candidate."
+    },
+    {
+      "id": "ui-009",
+      "objective": "ui",
+      "question": "What is J-Web?",
+      "options": [
+        "A Java-based CLI emulator",
+        "A browser-based GUI for configuring and monitoring Junos devices",
+        "A REST API for automation",
+        "Juniper's cloud management platform"
+      ],
+      "answer": [1],
+      "explanation": "J-Web is the built-in web GUI. Mist and Junos Space are separate management platforms, and the REST/NETCONF APIs are separate automation interfaces."
+    },
+    {
+      "id": "cfg-001",
+      "objective": "cfg",
+      "question": "What happens if you run commit confirmed and do not confirm it?",
+      "options": [
+        "The commit stays active indefinitely",
+        "The device automatically rolls back to the previous configuration after 10 minutes",
+        "The device reboots after 10 minutes",
+        "The device rolls back after 1 minute"
+      ],
+      "answer": [1],
+      "explanation": "If you don't confirm by issuing another commit (or commit check) in time, Junos rolls back to the previous configuration. The default timer is 10 minutes, and you can set your own (commit confirmed 5)."
+    },
+    {
+      "id": "cfg-002",
+      "objective": "cfg",
+      "question": "What does rollback 0 do in configuration mode?",
+      "options": [
+        "Restores the factory-default configuration",
+        "Resets the candidate configuration to the active configuration, discarding uncommitted changes",
+        "Loads the previous committed configuration and activates it",
+        "Deletes all saved rollback files"
+      ],
+      "answer": [1],
+      "explanation": "rollback 0 resets the candidate to the current active configuration. rollback 1 loads the previous commit into the candidate, and you still have to commit to activate it."
+    },
+    {
+      "id": "cfg-003",
+      "objective": "cfg",
+      "question": "How many configuration versions can Junos store (including the active configuration)?",
+      "options": ["10", "25", "50", "100"],
+      "answer": [2],
+      "explanation": "Junos keeps up to 50 versions: rollback 0 (active) through rollback 49."
+    },
+    {
+      "id": "cfg-004",
+      "objective": "cfg",
+      "question": "On a device running the factory-default configuration, what must be configured before the first commit succeeds?",
+      "options": ["A host name", "A root authentication password", "A management IP address", "An NTP server"],
+      "answer": [1],
+      "explanation": "Junos won't commit until root authentication is set, for example: set system root-authentication plain-text-password."
+    },
+    {
+      "id": "cfg-005",
+      "objective": "cfg",
+      "question": "Which command checks the candidate configuration for errors without activating it?",
+      "options": ["commit check", "commit test", "validate", "commit and-quit"],
+      "answer": [0],
+      "explanation": "commit check checks syntax and semantics without making the configuration active."
+    },
+    {
+      "id": "cfg-006",
+      "objective": "cfg",
+      "question": "Which command correctly assigns 10.0.12.1/24 to ge-0/0/1?",
+      "options": [
+        "set interfaces ge-0/0/1 family inet address 10.0.12.1/24",
+        "set interfaces ge-0/0/1 unit 0 family inet address 10.0.12.1/24",
+        "set interfaces ge-0/0/1 ip address 10.0.12.1 255.255.255.0",
+        "set interfaces ge-0/0/1.0 inet address 10.0.12.1/24"
+      ],
+      "answer": [1],
+      "explanation": "Protocol families and addresses go on a logical unit. Even a simple routed interface needs unit 0."
+    },
+    {
+      "id": "cfg-007",
+      "objective": "cfg",
+      "question": "In the interface name ge-1/2/3, what does the 2 represent?",
+      "options": ["The FPC slot", "The PIC slot", "The port number", "The logical unit"],
+      "answer": [1],
+      "explanation": "The format is type-FPC/PIC/port, so ge-1/2/3 is FPC 1, PIC 2, port 3. The logical unit comes after a dot (ge-1/2/3.0)."
+    },
+    {
+      "id": "cfg-008",
+      "objective": "cfg",
+      "question": "What is the difference between deactivate and delete for a configuration statement?",
+      "options": [
+        "They are identical",
+        "deactivate keeps the statement in the configuration but marks it inactive so it is ignored; delete removes it",
+        "deactivate removes the statement; delete marks it inactive",
+        "deactivate takes effect immediately without a commit"
+      ],
+      "answer": [1],
+      "explanation": "Deactivated statements stay in the config, marked 'inactive:', and are ignored after commit. activate brings them back. Both still need a commit."
+    },
+    {
+      "id": "cfg-009",
+      "objective": "cfg",
+      "type": "multi",
+      "question": "Which two are predefined Junos login classes? (Choose two.)",
+      "options": ["super-user", "admin", "operator", "enable"],
+      "answer": [0, 2],
+      "explanation": "The predefined classes are super-user, operator, read-only, and unauthorized. You can create custom classes too."
+    },
+    {
+      "id": "cfg-010",
+      "objective": "cfg",
+      "question": "Which command saves the current active configuration as the rescue configuration?",
+      "options": [
+        "request system configuration rescue save",
+        "save rescue",
+        "commit rescue",
+        "request system snapshot rescue"
+      ],
+      "answer": [0],
+      "explanation": "request system configuration rescue save stores a known-good config. In configuration mode, rollback rescue loads it."
+    },
+    {
+      "id": "cfg-011",
+      "objective": "cfg",
+      "question": "Which load option replaces the entire candidate configuration with the loaded file?",
+      "options": ["load merge", "load replace", "load override", "load update"],
+      "answer": [2],
+      "explanation": "load override replaces everything. load merge combines the file with the existing config, and load replace replaces only the sections tagged replace:."
+    },
+    {
+      "id": "ops-001",
+      "objective": "ops",
+      "question": "Which command gives a brief status summary of all interfaces, including admin/link state and addresses?",
+      "options": ["show interfaces detail", "show interfaces terse", "show interfaces extensive", "monitor interface traffic"],
+      "answer": [1],
+      "explanation": "show interfaces terse lists each physical and logical interface with its admin and link state, protocol family, and address."
+    },
+    {
+      "id": "ops-002",
+      "objective": "ops",
+      "question": "What traffic does monitor traffic interface ge-0/0/0 capture?",
+      "options": [
+        "All transit traffic on the interface",
+        "Only traffic sent to or from the Routing Engine on that interface",
+        "Only dropped packets",
+        "Traffic on all interfaces"
+      ],
+      "answer": [1],
+      "explanation": "monitor traffic is a tcpdump-style capture of RE-bound traffic. Transit traffic stays in the PFE and isn't shown."
+    },
+    {
+      "id": "ops-003",
+      "objective": "ops",
+      "question": "Which command shows the main system log file?",
+      "options": ["show log messages", "show syslog", "show system log", "file show /var/syslog"],
+      "answer": [0],
+      "explanation": "The default system log file is /var/log/messages, shown with show log messages."
+    },
+    {
+      "id": "ops-004",
+      "objective": "ops",
+      "question": "What is required to recover a lost root password on a Junos device?",
+      "options": [
+        "SSH access as any user in the operator class",
+        "Console access and booting into recovery/single-user mode",
+        "A J-Web session",
+        "An SNMP write community"
+      ],
+      "answer": [1],
+      "explanation": "Root password recovery needs physical console access: reboot, enter recovery (single-user) mode, then set a new root password and commit."
+    },
+    {
+      "id": "ops-005",
+      "objective": "ops",
+      "question": "Which command installs a new Junos software package?",
+      "options": [
+        "request system software add <package>",
+        "request system upgrade <package>",
+        "install software <package>",
+        "file copy <package> /boot"
+      ],
+      "answer": [0],
+      "explanation": "request system software add installs the package. A reboot is usually needed to activate it."
+    },
+    {
+      "id": "ops-006",
+      "objective": "ops",
+      "question": "Which command shows real-time, continuously updating statistics for a single interface?",
+      "options": ["show interfaces ge-0/0/0 statistics", "monitor interface ge-0/0/0", "monitor traffic interface ge-0/0/0", "show interfaces ge-0/0/0 extensive"],
+      "answer": [1],
+      "explanation": "monitor interface shows live, updating counters and rates. monitor traffic is the packet capture."
+    },
+    {
+      "id": "ops-007",
+      "objective": "ops",
+      "question": "Which command lists the installed hardware components and their serial numbers?",
+      "options": ["show chassis hardware", "show system inventory", "show version detail", "show chassis environment"],
+      "answer": [0],
+      "explanation": "show chassis hardware lists the chassis, FPCs, PICs, transceivers, and their serial numbers. show chassis environment shows temperatures and fans."
+    },
+    {
+      "id": "ops-008",
+      "objective": "ops",
+      "question": "Which configuration statement points the device at an NTP server?",
+      "options": [
+        "set system ntp server 192.0.2.10",
+        "set system time-server 192.0.2.10",
+        "set ntp server 192.0.2.10",
+        "set system services ntp 192.0.2.10"
+      ],
+      "answer": [0],
+      "explanation": "NTP is configured under [edit system ntp]. Check it with show ntp associations."
+    },
+    {
+      "id": "ops-009",
+      "objective": "ops",
+      "question": "What does request system snapshot do on most Junos platforms?",
+      "options": [
+        "Saves the active configuration to the rescue file",
+        "Copies the current software and configuration to backup media/partition",
+        "Captures a packet trace",
+        "Creates a support bundle for JTAC"
+      ],
+      "answer": [1],
+      "explanation": "request system snapshot backs up the running software (and config) to an alternate partition or media so the device can recover if the primary fails."
+    },
+    {
+      "id": "rt-001",
+      "objective": "rt",
+      "question": "What is the default route preference for a static route in Junos?",
+      "options": ["0", "1", "5", "10"],
+      "answer": [2],
+      "explanation": "Defaults: Direct/Local 0, Static 5, OSPF internal 10, RIP 100, Aggregate 130, OSPF external 150, BGP 170. Lower is preferred."
+    },
+    {
+      "id": "rt-002",
+      "objective": "rt",
+      "question": "A prefix is learned through OSPF (internal), BGP, and a static route. Which route becomes active with default preferences?",
+      "options": ["OSPF", "BGP", "Static", "All three are load-balanced"],
+      "answer": [2],
+      "explanation": "Static (5) beats OSPF internal (10) and BGP (170). Junos picks the route with the lowest preference."
+    },
+    {
+      "id": "rt-003",
+      "objective": "rt",
+      "question": "What is the default preference of an OSPF external (AS external) route?",
+      "options": ["10", "100", "150", "170"],
+      "answer": [2],
+      "explanation": "OSPF internal routes are 10 and OSPF external routes are 150."
+    },
+    {
+      "id": "rt-004",
+      "objective": "rt",
+      "question": "Which routing table holds IPv4 unicast routes in the master instance?",
+      "options": ["inet.0", "inet.3", "inet6.0", "mpls.0"],
+      "answer": [0],
+      "explanation": "inet.0 holds IPv4 unicast routes. inet6.0 is for IPv6, inet.3 holds MPLS LSP next hops, and mpls.0 holds label switching entries."
+    },
+    {
+      "id": "rt-005",
+      "objective": "rt",
+      "question": "What is the difference between a static route with next-hop reject and one with discard?",
+      "options": [
+        "reject silently drops packets; discard sends ICMP unreachable",
+        "reject sends ICMP unreachable messages; discard silently drops packets",
+        "Both silently drop packets",
+        "reject forwards to the default route"
+      ],
+      "answer": [1],
+      "explanation": "Both drop the packet. reject sends an ICMP unreachable back to the source, and discard drops it silently."
+    },
+    {
+      "id": "rt-006",
+      "objective": "rt",
+      "question": "Which feature lets you configure a backup static route that is used only if the primary next hop fails, all under the same prefix?",
+      "options": ["resolve", "qualified-next-hop with a higher preference", "no-readvertise", "passive"],
+      "answer": [1],
+      "explanation": "qualified-next-hop lets you give each next hop its own preference under one static route. The higher-preference (less preferred) next hop is the backup."
+    },
+    {
+      "code": "set routing-instances CUST-A instance-type virtual-router\nset routing-instances CUST-A interface ge-0/0/3.0",
+      "id": "rt-007",
+      "objective": "rt",
+      "question": "Given this configuration, what is the name of the IPv4 routing table created for CUST-A?",
+      "options": ["inet.0", "CUST-A.inet.0", "inet.CUST-A", "vr.CUST-A.0"],
+      "answer": [1],
+      "explanation": "Each routing instance gets its own tables, named <instance>.inet.0 for IPv4 unicast."
+    },
+    {
+      "id": "rt-008",
+      "objective": "rt",
+      "question": "Which command shows the forwarding table that has been pushed to the PFE?",
+      "options": ["show route", "show route forwarding-table", "show pfe route", "show route active-path"],
+      "answer": [1],
+      "explanation": "show route shows the routing table (all routes) on the RE. show route forwarding-table shows the active entries used for forwarding."
+    },
+    {
+      "id": "rt-009",
+      "objective": "rt",
+      "question": "A static route's next hop is not on a directly connected subnet. What must be added for the route to become active?",
+      "options": ["The resolve option", "The retain option", "A preference of 0", "The install option"],
+      "answer": [0],
+      "explanation": "By default a static next hop must be directly reachable. resolve lets Junos resolve an indirect next hop through another route."
+    },
+    {
+      "id": "pol-001",
+      "objective": "pol",
+      "question": "How does Junos evaluate the terms within a routing policy?",
+      "options": [
+        "All terms are evaluated and the last match wins",
+        "Terms are evaluated in order, and evaluation stops at the first terminating action (accept/reject)",
+        "Terms are evaluated in alphabetical order",
+        "The most specific term wins regardless of order"
+      ],
+      "answer": [1],
+      "explanation": "Terms are processed top-down. A matching term with accept or reject ends evaluation. Non-terminating actions (like setting a metric) continue to the next term."
+    },
+    {
+      "id": "pol-002",
+      "objective": "pol",
+      "question": "In a policy chain, a route doesn't match any term in any of the configured policies. What happens?",
+      "options": [
+        "The route is always rejected",
+        "The route is always accepted",
+        "The protocol's default policy is applied",
+        "The commit fails"
+      ],
+      "answer": [2],
+      "explanation": "If nothing in the chain gives a terminating action, the protocol's default policy decides (for example, BGP's default export advertises active BGP routes)."
+    },
+    {
+      "id": "pol-003",
+      "objective": "pol",
+      "question": "Which route-filter match type matches 10.0.0.0/8 AND all more-specific prefixes within it?",
+      "options": ["exact", "longer", "orlonger", "upto /8"],
+      "answer": [2],
+      "explanation": "orlonger matches the prefix itself and anything longer. longer excludes the /8 itself, and exact matches only the /8."
+    },
+    {
+      "id": "pol-004",
+      "objective": "pol",
+      "question": "What happens to a packet that doesn't match any term in a stateless firewall filter applied to an interface?",
+      "options": ["It is accepted", "It is discarded", "It is rejected with ICMP", "It is sent to the RE for inspection"],
+      "answer": [1],
+      "explanation": "Every firewall filter ends with an implicit discard term. If you want to permit everything else, add a final accept term."
+    },
+    {
+      "id": "pol-005",
+      "objective": "pol",
+      "question": "To protect the Routing Engine from unwanted management and protocol traffic, where should you apply an input firewall filter?",
+      "options": ["fxp0 only", "lo0", "Every transit interface", "The PFE directly"],
+      "answer": [1],
+      "explanation": "A filter on lo0 applies to all traffic headed to the RE, no matter which interface it came in on."
+    },
+    {
+      "id": "pol-006",
+      "objective": "pol",
+      "question": "Which firewall filter action drops a packet and sends an ICMP unreachable message?",
+      "options": ["discard", "reject", "deny", "drop"],
+      "answer": [1],
+      "explanation": "reject sends an ICMP message back (by default, administratively prohibited). discard drops silently. deny and drop aren't valid Junos filter actions."
+    },
+    {
+      "code": "term T1 {\n    from {\n        source-address 10.1.1.0/24;\n        protocol tcp;\n        destination-port [ 22 443 ];\n    }\n    then accept;\n}",
+      "id": "pol-007",
+      "objective": "pol",
+      "question": "Which packet matches term T1?",
+      "options": [
+        "TCP from 10.1.1.5 to port 22",
+        "UDP from 10.1.1.5 to port 443",
+        "TCP from 10.2.2.5 to port 443",
+        "TCP from 10.1.1.5 to port 80"
+      ],
+      "answer": [0],
+      "explanation": "Different match conditions in one from are ANDed, and multiple values for the same condition ([22 443]) are ORed. The packet must be from 10.1.1.0/24 AND TCP AND going to port 22 or 443."
+    },
+    {
+      "id": "pol-008",
+      "objective": "pol",
+      "question": "What is the difference between an import policy and an export policy?",
+      "options": [
+        "Import controls routes going from the routing table to a protocol; export controls routes coming into the routing table",
+        "Import controls routes coming from a protocol into the routing table; export controls routes going from the routing table to a protocol",
+        "Import applies only to BGP; export applies only to OSPF",
+        "They are interchangeable"
+      ],
+      "answer": [1],
+      "explanation": "Think of it from the routing table's point of view: import brings routes in from a protocol, and export sends routes out to a protocol."
+    },
+    {
+      "id": "pol-009",
+      "objective": "pol",
+      "question": "Which command applies the filter PROTECT-RE to inbound IPv4 traffic on lo0?",
+      "options": [
+        "set interfaces lo0 unit 0 family inet filter input PROTECT-RE",
+        "set firewall filter PROTECT-RE interface lo0 input",
+        "set interfaces lo0 filter input PROTECT-RE",
+        "set interfaces lo0 unit 0 filter in PROTECT-RE"
+      ],
+      "answer": [0],
+      "explanation": "Filters are applied per logical unit and protocol family: interfaces <if> unit <n> family inet filter input|output <name>."
+    },
+    {
+      "id": "pol-010",
+      "objective": "pol",
+      "question": "By default, what does unicast reverse-path forwarding (uRPF, rpf-check) verify?",
+      "options": [
+        "That the destination address has an active route",
+        "That the source address is reachable through the interface the packet arrived on (strict mode)",
+        "That the packet's TTL is greater than 1",
+        "That the source MAC matches the ARP table"
+      ],
+      "answer": [1],
+      "explanation": "uRPF checks the source address against the routing table. Strict mode (the default) requires the best path back to the source to use the incoming interface. Loose mode only requires that some route to the source exists."
+    }
+  ]
+}

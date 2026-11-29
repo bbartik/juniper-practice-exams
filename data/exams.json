@@ -1,0 +1,11 @@
+[
+  {
+    "id": "jncia-junos",
+    "name": "JNCIA-Junos",
+    "code": "JN0-106",
+    "file": "data/jncia-junos.json",
+    "examQuestions": 65,
+    "examMinutes": 90,
+    "targetPct": 70
+  }
+]
