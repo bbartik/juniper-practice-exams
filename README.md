@@ -25,7 +25,7 @@ Edit `data/<exam>.json`:
 
 ```json
 {
-  "id": "rt-010",
+  "id": "rt-099",
   "objective": "rt",
   "question": "Question text",
   "code": "optional CLI/config snippet",
@@ -37,9 +37,17 @@ Edit `data/<exam>.json`:
 }
 ```
 
-- `answer` holds zero-based indices into `options`. For "choose two" questions, list two indices and set `"type": "multi"`.
+- `answer` holds zero-based indices into `options`. For "choose two" questions, list two indices, set `"type": "multi"`, and put `(Choose two.)` in the question text. The validator enforces this.
 - `type` is optional; it's inferred from the number of answers.
-- `refs` is optional; the links appear under the explanation.
+- `refs` is **required**: at least one authoritative source (Juniper docs or an RFC; see `AUTHORITATIVE_DOMAINS` in `scripts/validate.py`). The links appear under the explanation. If no such source exists, add `"noRefReason": "..."` instead, and expect it to be questioned in review.
+
+### Content rules
+- **Original questions only.** Never use real exam content (brain dumps).
+- Every nontrivial technical claim, in a question or a guide, needs an authoritative reference. Prefer Juniper TechLibrary and RFCs.
+- Mark platform- or release-sensitive behavior as such, and don't state it as universal.
+- Config examples are **untested** unless the commit or PR names the platform and Junos release they were run on, with evidence. Never claim a lab test that didn't happen.
+- In snippets, `<angle brackets>` are placeholders and `#` starts an explanation. Everything else is literal CLI.
+- When a guide statement changes, check the practice questions and explanations that cover the same topic.
 
 ## Adding an exam
 1. Create `data/<exam-id>.json` with `objectives` and `questions`.
@@ -47,9 +55,13 @@ Edit `data/<exam>.json`:
 
 ## Validation
 ```bash
-python scripts/validate.py
+python scripts/validate.py           # question banks (run before every commit)
+python scripts/check_links.py        # Markdown anchors and relative links
+python scripts/check_links.py --online   # also fetch external URLs
 ```
-This checks for duplicate IDs, unknown objectives, out-of-range answers, and mismatched answer counts. It also runs as a GitHub Action on every push.
+`validate.py` checks IDs, objectives, answer indices, answer cardinality versus the "(Choose N.)" text, duplicate options, near-duplicate questions, and that refs exist and come from authoritative domains. **This is structural validation only. It can't tell you whether a question is technically correct.**
+
+GitHub Actions runs `validate.py` and the offline link check on every push (blocking). The online link check runs as an advisory job, because vendor sites sometimes block CI runners.
 
 ## Run locally
 ```bash

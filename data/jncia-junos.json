@@ -44,7 +44,17 @@
       "answer": [
         1
       ],
-      "explanation": "Each switch port is its own collision domain. With every port in one VLAN, the switch floods broadcasts out all ports, so there is a single broadcast domain."
+      "explanation": "Each switch port is its own collision domain. With every port in one VLAN, the switch floods broadcasts out all ports, so there is a single broadcast domain.",
+      "refs": [
+        {
+          "title": "Understanding VLANs (broadcast domains)",
+          "url": "https://www.juniper.net/documentation/en_US/junos/topics/concept/layer-2-vlan-security-understanding.html"
+        },
+        {
+          "title": "Layer 2 Networking overview",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/multicast-l2/topics/topic-map/layer-2-understanding.html"
+        }
+      ]
     },
     {
       "id": "net-002",
@@ -59,7 +69,13 @@
       "answer": [
         3
       ],
-      "explanation": "Routers don't forward Layer 2 broadcasts between interfaces, so each routed interface is its own broadcast domain."
+      "explanation": "Routers don't forward Layer 2 broadcasts between interfaces, so each routed interface is its own broadcast domain.",
+      "refs": [
+        {
+          "title": "Broadcast domains and routers (VLAN tags overview)",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/multicast-l2/topics/concept/interfaces-stacking-and-rewriting-gigabit-ethernet-vlan-tags-overview.html"
+        }
+      ]
     },
     {
       "id": "net-003",
@@ -260,14 +276,14 @@
       "question": "What is a key benefit of separating the control plane and forwarding plane in Junos?",
       "options": [
         "The PFE can run routing protocols if the RE fails",
-        "Heavy control-plane load doesn't directly slow packet forwarding",
+        "Control-plane load has less direct impact on transit forwarding",
         "The device needs only one configuration file",
         "Transit traffic can be logged by the RE"
       ],
       "answer": [
         1
       ],
-      "explanation": "Because the PFE forwards on its own using the forwarding table, a busy RE (say, during route churn) doesn't directly slow forwarding.",
+      "explanation": "Because the PFE forwards using its own copy of the forwarding table, control-plane work (route churn, CLI sessions) has less direct impact on transit forwarding. It isn't immunity: RE resource exhaustion, slow convergence, exception-traffic floods, and hardware or software faults can still affect forwarding.",
       "refs": [
         {
           "title": "Junos OS Architecture Overview",
@@ -540,7 +556,17 @@
       "answer": [
         1
       ],
-      "explanation": "J-Web is the built-in web GUI. Mist and Junos Space are separate management platforms, and the REST/NETCONF APIs are separate automation interfaces."
+      "explanation": "J-Web is the built-in web GUI. Mist and Junos Space are separate management platforms, and the REST/NETCONF APIs are separate automation interfaces.",
+      "refs": [
+        {
+          "title": "User Interfaces to the Junos OS",
+          "url": "https://www.juniper.net/documentation/en_US/junos/topics/concept/junos-software-user-interfaces-overview.html"
+        },
+        {
+          "title": "J-Web overview",
+          "url": "https://www.juniper.net/documentation/en_US/junos/topics/concept/J-web-overview.html"
+        }
+      ]
     },
     {
       "id": "cfg-001",
@@ -788,7 +814,13 @@
       "answer": [
         1
       ],
-      "explanation": "show interfaces terse lists each physical and logical interface with its admin and link state, protocol family, and address."
+      "explanation": "show interfaces terse lists each physical and logical interface with its admin and link state, protocol family, and address.",
+      "refs": [
+        {
+          "title": "show interfaces terse",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/show-interfaces-terse.html"
+        }
+      ]
     },
     {
       "id": "ops-002",
@@ -824,7 +856,17 @@
       "answer": [
         0
       ],
-      "explanation": "The default system log file is /var/log/messages, shown with show log messages."
+      "explanation": "The default system log file is /var/log/messages, shown with show log messages.",
+      "refs": [
+        {
+          "title": "Display a Log File",
+          "url": "https://www.juniper.net/documentation/en_US/junos/topics/task/verification/log-file-displaying.html"
+        },
+        {
+          "title": "show log",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/high-availability/topics/ref/command/show-log.html"
+        }
+      ]
     },
     {
       "id": "ops-004",
@@ -902,7 +944,13 @@
       "answer": [
         0
       ],
-      "explanation": "show chassis hardware lists the chassis, FPCs, PICs, transceivers, and their serial numbers. show chassis environment shows temperatures and fans."
+      "explanation": "show chassis hardware lists the chassis, FPCs, PICs, transceivers, and their serial numbers. show chassis environment shows temperatures and fans.",
+      "refs": [
+        {
+          "title": "show chassis hardware",
+          "url": "https://www.juniper.net/documentation/en_US/junos/topics/reference/command-summary/show-chassis-hardware.html"
+        }
+      ]
     },
     {
       "id": "ops-008",
@@ -938,7 +986,17 @@
       "answer": [
         1
       ],
-      "explanation": "request system snapshot backs up the running software (and config) to an alternate partition or media so the device can recover if the primary fails."
+      "explanation": "request system snapshot backs up the running software (and config) to an alternate partition or media so the device can recover if the primary fails.",
+      "refs": [
+        {
+          "title": "Backing Up an Installation Using Snapshots",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/junos-install-upgrade/topics/topic-map/backing-up-install-using-snapshot.html"
+        },
+        {
+          "title": "request system snapshot",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/request-system-snapshot-partition.html"
+        }
+      ]
     },
     {
       "id": "rt-001",
@@ -1235,11 +1293,15 @@
       "answer": [
         1
       ],
-      "explanation": "A filter on lo0 applies to all traffic headed to the RE, no matter which interface it came in on.",
+      "explanation": "A filter on lo0 evaluates traffic destined for the RE, whichever network interface it arrived on. Transit traffic isn't affected. Platform note: in classic Junos OS the lo0 filter also covers management-interface traffic. In Junos OS Evolved you must filter the management interface separately.",
       "refs": [
         {
           "title": "Example: Filter to Block Telnet and SSH (lo0)",
           "url": "https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/example/firewall-filter-stateless-example-trusted-source-block-telnet-and-ssh-access.html"
+        },
+        {
+          "title": "Stateless Firewall Filter Overview (lo0 vs management on Junos OS Evolved)",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/concept/firewall-filter-overview.html"
         }
       ]
     },
@@ -1346,6 +1408,126 @@
         {
           "title": "Understanding Unicast RPF (Routers)",
           "url": "https://www.juniper.net/documentation/en_US/junos/topics/task/configuration/interfaces-configuring-unicast-rpf.html"
+        }
+      ]
+    },
+    {
+      "id": "pol-011",
+      "objective": "pol",
+      "code": "set policy-options policy-statement STATIC-TO-OSPF term T1 from protocol static\nset policy-options policy-statement STATIC-TO-OSPF term T1 from route-filter 10.0.0.0/8 orlonger\nset policy-options policy-statement STATIC-TO-OSPF term T1 then metric 50\nset protocols ospf export STATIC-TO-OSPF",
+      "question": "Static route 10.1.0.0/16 is active. With only this export policy applied, what happens to it?",
+      "options": [
+        "It is advertised into OSPF with metric 50",
+        "It is advertised into OSPF with the default metric",
+        "It is not advertised, because OSPF's default export policy rejects it",
+        "The commit fails because T1 has no terminating action"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "T1 matches but only sets a metric (non-terminating), so evaluation continues. With no further terms or policies, OSPF's default export policy (reject) applies. Add 'then accept' to T1 to advertise the route.",
+      "refs": [
+        {
+          "title": "Summary of Routing Policy Actions",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/concept/policy-default-actions-default-policies.html"
+        },
+        {
+          "title": "Default Routing Policies",
+          "url": "https://www.juniper.net/documentation/en_US/junos/topics/concept/policy-routing-policies-actions-defaults.html"
+        }
+      ]
+    },
+    {
+      "id": "rt-010",
+      "objective": "rt",
+      "question": "A router has a static route to 10.0.0.0/8 (preference 5) and an OSPF route to 10.1.1.0/24 (preference 10). Which route forwards a packet to 10.1.1.5?",
+      "options": [
+        "The static route, because preference 5 beats 10",
+        "The OSPF route, because forwarding uses the longest matching prefix",
+        "Both, load-balanced",
+        "Neither; the routes conflict and both become inactive"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Longest-prefix match decides forwarding. Preference only picks between routes to the same prefix. If both routes were 10.1.1.0/24, the static route would win.",
+      "refs": [
+        {
+          "title": "Understanding Route Preference Values",
+          "url": "https://www.juniper.net/documentation/en_US/junos/topics/reference/general/routing-protocols-default-route-preference-values.html"
+        }
+      ]
+    },
+    {
+      "id": "pol-012",
+      "objective": "pol",
+      "code": "term COUNT-ALL {\n    then count all-pkts;\n}\nterm BLOCK-TELNET {\n    from {\n        protocol tcp;\n        destination-port telnet;\n    }\n    then discard;\n}",
+      "question": "This filter is applied as an input filter on an interface. What happens to inbound Telnet packets?",
+      "options": [
+        "They are counted and then discarded by BLOCK-TELNET",
+        "They are counted and accepted; BLOCK-TELNET is never evaluated",
+        "They are discarded without being counted",
+        "They are discarded by the implicit discard term"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "COUNT-ALL has no 'from' (it matches everything) and only a non-terminating action. A non-terminating action without an explicit terminating action defaults to accept, so evaluation stops there. Use 'then next term' or reorder the terms.",
+      "refs": [
+        {
+          "title": "Stateless Firewall Filter Components",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/concept/firewall-filter-components.html"
+        }
+      ]
+    },
+    {
+      "id": "rt-011",
+      "objective": "rt",
+      "question": "No router-id is configured. The device has lo0.0 192.168.255.9/32, ge-0/0/0.0 10.0.0.1/24, and ge-0/0/1.0 172.16.0.1/30. Which router ID is selected?",
+      "options": [
+        "10.0.0.1, the numerically lowest address",
+        "172.16.0.1, the point-to-point address",
+        "192.168.255.9, the loopback address",
+        "No router ID; OSPF and BGP won't start"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "Junos prefers a configured router-id, then the instance's first loopback address (or its primary address), and only then interface addresses. Best practice is to set router-id explicitly.",
+      "refs": [
+        {
+          "title": "router-id statement",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/router-id-edit-routing-options.html"
+        },
+        {
+          "title": "Loopback Interfaces",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/interfaces-fundamentals/topics/topic-map/loopback-interfaces.html"
+        }
+      ]
+    },
+    {
+      "id": "cfg-012",
+      "objective": "cfg",
+      "code": "set system authentication-order [ radius password ]",
+      "question": "RADIUS is reachable and rejects user alice, who also has a correct local password. What happens?",
+      "options": [
+        "Login fails; a RADIUS reject is always final",
+        "Junos tries local password authentication, and alice logs in",
+        "Junos retries RADIUS indefinitely",
+        "Local authentication is tried only if RADIUS doesn't respond"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Because 'password' is in the authentication order, a remote reject falls through to local authentication. With [ radius ] alone, the reject would end the attempt. If RADIUS doesn't respond at all, Junos always falls back to local.",
+      "refs": [
+        {
+          "title": "Authentication Order for RADIUS, TACACS+, and Local Password",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/user-access/topics/topic-map/junos-os-authentication-order.html"
+        },
+        {
+          "title": "Authentication Order (Junos OS Evolved)",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/user-access-evo/user-access/topics/topic-map/junos-os-authentication-order.html"
         }
       ]
     }

@@ -4,6 +4,12 @@ A rapid-review list of facts, figures, and commands, organized by exam objective
 
 > Original study notes. Not affiliated with Juniper, and no real exam content. Verify anything you're unsure of in the Juniper TechLibrary (links at the bottom).
 
+> **How to read the config snippets**
+> - **Untested:** the snippets are illustrative. They have **not** been lab-validated on a specific platform or release. Syntax and support vary by platform (EX, QFX, MX, SRX) and Junos release, so check Feature Explorer and the docs for your box.
+> - **Literal vs placeholder:** text in a code block is literal CLI, *except* `<angle-bracket>` items, which are placeholders you replace. Lines or trailing text starting with `#` are explanations, not CLI. In prose, *A or B* means choose one. A `|` inside a code block is always the real Junos pipe.
+> - **Example values:** addresses are from documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 per RFC 5737; 2001:db8::/32 per RFC 3849) or private space. UPPER-CASE names (policies, filters, instances) are user-chosen.
+> - **Version-sensitive claims** are flagged with *(platform/release dependent)*.
+
 ## Contents
 0. [Exam at a glance](#0-exam-at-a-glance)
 1. [Networking Fundamentals](#1-networking-fundamentals)
@@ -13,8 +19,10 @@ A rapid-review list of facts, figures, and commands, organized by exam objective
 5. [Operational Monitoring and Maintenance](#5-operational-monitoring-and-maintenance)
 6. [Routing Fundamentals](#6-routing-fundamentals)
 7. [Routing Policy and Firewall Filters](#7-routing-policy-and-firewall-filters)
-8. [Numbers to memorize](#8-numbers-to-memorize)
-9. [Sources](#9-sources)
+8. [Coming from Cisco IOS-XE](#8-coming-from-cisco-ios-xe)
+9. [Prediction exercises](#9-prediction-exercises)
+10. [Numbers to memorize](#10-numbers-to-memorize)
+11. [Sources](#11-sources)
 
 ---
 
@@ -22,15 +30,16 @@ A rapid-review list of facts, figures, and commands, organized by exam objective
 
 | Item | Value |
 |---|---|
-| Exam code | **JN0-106** (replaced JN0-105 on April 5, 2026) |
+| Exam code | **JN0-106**. Juniper's certification news: JN0-105 reached end of life on **April 5, 2026**, and the new exam started **April 6, 2026**. |
 | Format | 65 multiple-choice questions |
 | Time | 90 minutes |
-| Delivery | Pearson VUE (test center or OnVUE) |
+| Delivery | Pearson VUE (test center or online) |
 | Software basis | Junos OS 21.2 |
-| Cost | ~$200 USD |
+| Cost | ~$200 USD (third-party source; check Pearson VUE for your region) |
 | Validity | 3 years |
-| Passing score | Not published (results are pass/fail, shown immediately) |
-| Prerequisite | None. JNCIA-Junos is the entry point to every Juniper track. |
+| Passing score | Not published. Juniper's own practice test uses 70% but says that isn't necessarily the live passing score. |
+| Prerequisite | None |
+| Where it fits | The associate-level certification for Juniper's **Enterprise Routing & Switching**, **Service Provider Routing & Switching**, and **Data Center** tracks. Other tracks (security, for example) have their own associate exams. |
 
 **The seven objectives:** Networking Fundamentals · Junos OS Fundamentals · User Interfaces · Configuration Basics · Operational Monitoring and Maintenance · Routing Fundamentals · Routing Policy and Firewall Filters
 
@@ -109,7 +118,7 @@ Other IP protocol numbers: ICMP **1**, OSPF **89**, GRE 47, ESP 50, AH 51.
 | /31 | .254 | 2 | 2 (RFC 3021 P2P) | 2 |
 | /32 | .255 | 1 | 1 (host route / loopback) | 1 |
 
-- Usable hosts = 2^(host bits) − 2.
+- Usable hosts = 2^(host bits) − 2, for **/30 and shorter** prefixes only. **Exceptions:** a **/31** on a point-to-point link uses both addresses (RFC 3021; no network or broadcast address), and a **/32** is a single host route (loopbacks, host routes). Don't apply the −2 to either.
 - **Summarization:** find the common leading bits. Example: 192.168.16.0/24 through 192.168.19.0/24 → **192.168.16.0/22** (4 networks; 16 is divisible by 4).
 - **Longest prefix match:** the most specific matching route wins, regardless of preference or protocol. Check whether the address actually falls inside each prefix. For example, 10.1.1.0/25 does *not* contain 10.1.1.200.
 
@@ -136,8 +145,8 @@ Other IP protocol numbers: ICMP **1**, OSPF **89**, GRE 47, ESP 50, AH 51.
 | Builds the forwarding table and pushes it to the PFE | Applies firewall filters, policers, CoS |
 | Handles **exception traffic** | Forwards **transit traffic** without involving the RE |
 
-- Benefit: heavy control-plane work (route churn, a CLI session) **doesn't slow forwarding**.
-- The RE and PFE are connected by an internal link. Exception traffic to the RE is **rate-limited** to protect the RE.
+- Benefit: because the PFE forwards on its own copy of the forwarding table, control-plane work (route churn, CLI sessions, logging) **has less direct impact on transit forwarding**. It isn't immunity: RE resource exhaustion, slow convergence (the FIB can only be as current as the RE makes it), exception-traffic floods, and hardware or software faults can still affect forwarding.
+- The RE and PFE are connected by an internal link. Exception traffic to the RE is typically **policed/rate-limited** to protect the RE. The mechanism and defaults are *(platform/release dependent)*.
 
 ### Traffic types
 - **Transit traffic:** enters one interface and leaves another. Forwarded entirely in the PFE.
@@ -155,7 +164,7 @@ Other IP protocol numbers: ICMP **1**, OSPF **89**, GRE 47, ESP 50, AH 51.
 | **dcd** | Device control daemon: interface configuration |
 | **snmpd** | SNMP |
 
-### Config file locations (classic Junos)
+### Config file locations (classic Junos; Junos OS Evolved differs)
 - Active config: `/config/juniper.conf.gz`
 - Rollbacks 1–3: `/config/juniper.conf.{1..3}.gz` · Rollbacks 4–49: `/var/db/config/`
 - Logs: `/var/log/` (default system log file is `messages`)
@@ -185,8 +194,8 @@ Other IP protocol numbers: ICMP **1**, OSPF **89**, GRE 47, ESP 50, AH 51.
 | Command | Behavior |
 |---|---|
 | `configure` | Shared candidate. Everyone sees and commits everyone's changes. |
-| `configure private` | **Each user gets a private copy**. Commit merges only your changes. Fails if the shared candidate has uncommitted changes. |
-| `configure exclusive` | **Locks** the candidate. Other users can't commit. Uncommitted changes are discarded when you exit. |
+| `configure private` | **Each user gets a private copy**. On commit, Junos merges your changes into a fresh copy of the candidate and commits it. The commit **fails if the shared candidate is locked or has uncommitted changes made since your private copy was created**. Junos also warns or refuses to enter private mode while the shared database has uncommitted changes. |
+| `configure exclusive` | **Locks** the candidate. Other users can't commit. If you exit without committing, your uncommitted changes are discarded. |
 
 - `status` (config mode) shows who else is editing.
 
@@ -280,7 +289,8 @@ Other IP protocol numbers: ICMP **1**, OSPF **89**, GRE 47, ESP 50, AH 51.
 ### Rescue configuration
 - A known-good config used for recovery. It doesn't age out like rollbacks.
 - Save: `request system configuration rescue save` (saves the **most recently committed** config). Delete: `request system configuration rescue delete`
-- Restore: `rollback rescue` then `commit`. On many platforms, briefly pressing the config/reset button loads it. Holding the button ~15s loads the factory default.
+- Restore: `rollback rescue` then `commit`.
+- Some platforms have a config/reset button that can load the rescue config (short press) or wipe to factory default (long press). Whether a button exists and how it behaves is *(platform dependent)*, so check that model's hardware guide.
 
 ### Loading and saving configs
 | Command | Effect |
@@ -290,7 +300,7 @@ Other IP protocol numbers: ICMP **1**, OSPF **89**, GRE 47, ESP 50, AH 51.
 | `load replace <file>` | Replace only sections tagged `replace:` |
 | `load set <file\|terminal>` | Apply a list of `set` commands line by line |
 | `load update` | Like override, but only changed statements are marked changed |
-| `load factory-default` | Load the factory defaults (you still need a root password to commit) |
+| `load factory-default` | Load the factory-default config into the candidate (you still commit it). On EX switches, the docs say the root-authentication setting is retained. See "Factory reset" below. |
 | `... relative` | Load at the current hierarchy level |
 | `save <file>` | Save the candidate (from the current level) to a file |
 
@@ -309,7 +319,14 @@ set system login user admin class super-user authentication plain-text-password
 set interfaces fxp0 unit 0 family inet address 10.0.0.1/24     # mgmt port (me0/em0/vme on some platforms)
 set system syslog file messages any notice
 ```
-- `request system zeroize` wipes the config and logs and reboots to factory defaults (more thorough than `load factory-default`).
+### Factory reset: two different tools
+| | `load factory-default` (config mode) | `request system zeroize` (operational mode) |
+|---|---|---|
+| What it does | Replaces the candidate with the factory-default config | Removes all configuration and user-created files (including logs), resets key values, and **reboots** to the factory default |
+| Needs a commit? | Yes. Root authentication must be present to commit (on EX, the docs say the existing root password is retained). | No. The box reboots. |
+| Scope | The local candidate | Broadcast to **both REs** on dual-RE systems. In an EX/QFX Virtual Chassis, it acts **only on the member you run it on**. |
+| After | Management access stays as configured | Management config is gone. Plan for **console access**. |
+- Juniper recommends taking a `request system snapshot` before zeroizing. `request system zeroize media` makes the erased data unrecoverable *(platform dependent)*.
 
 ### Interfaces
 - **Naming:** `type-fpc/pic/port.unit`, e.g. **`ge-0/0/1.0`** = Gigabit Ethernet, FPC 0, PIC 0, port 1, logical unit 0.
@@ -327,7 +344,7 @@ set interfaces ge-0/0/3 disable                     # admin down
 set interfaces interface-range ACCESS member-range ge-0/0/10 to ge-0/0/20
 ```
 - An interface can have multiple addresses. Use `preferred` (source for the subnet) and `primary` (source for broadcast and multicast).
-- Loopback: the router ID defaults to the lo0 address. A lo0 filter protects the RE.
+- Loopback: if no router ID is configured, Junos normally picks the lo0 address (see "Router ID" in section 6). A lo0 filter protects the RE.
 
 ### Users and login classes
 | Predefined class | Permissions |
@@ -346,7 +363,11 @@ set system login user alice uid 2001 class NOC authentication plain-text-passwor
 set system authentication-order [ radius password ]
 set system radius-server 192.0.2.10 secret "s3cret"
 ```
-- **authentication-order:** methods are tried in order. If remote servers are *unreachable*, Junos falls back to local `password`. If the remote server *rejects* the user, local is tried only when `password` is listed.
+- **authentication-order** (verified against Juniper's "Authentication Order" doc):
+  - No `authentication-order` configured → local passwords only.
+  - Remote servers **don't respond** → Junos **always** falls back to local password authentication as a last resort, even if `password` isn't listed.
+  - Remote servers **reject** the user → local is tried **only if `password` is in the order** (e.g. `[ radius password ]`). Otherwise the login fails.
+  - *(Release dependent)* Junos OS Evolved 20.4R1 and earlier tried local even after a reject when `password` wasn't listed.
 
 ### Syslog
 - Default system log: `/var/log/messages`. Severities, most to least severe: **emergency, alert, critical, error, warning, notice, info, debug** (`any` = all).
@@ -378,7 +399,7 @@ set system archival configuration archive-sites "scp://user@192.0.2.20:/configs"
 |---|---|
 | `show version` | Hostname, model, Junos version |
 | `show interfaces terse` | **Quick status:** admin/link, family, address for every interface |
-| `show interfaces ge-0/0/1 [detail\|extensive]` | Counters and errors (`extensive` = everything, including error counters) |
+| `show interfaces ge-0/0/1 detail` or `show interfaces ge-0/0/1 extensive` | Counters and errors (`extensive` = everything, including error counters) |
 | `show interfaces descriptions` | Interface descriptions |
 | `show chassis hardware` | Inventory and **serial numbers** |
 | `show chassis environment` | Temperatures, fans, power |
@@ -511,8 +532,11 @@ show route                                   # all tables
 show route table inet.0
 show route 10.1.1.1                          # longest match for an address
 show route 10.1.1.0/24 exact
-show route protocol static | ospf | bgp
-show route detail | extensive                # why a route is or isn't active (Inactive reason)
+show route protocol static
+show route protocol ospf
+show route protocol bgp
+show route 10.1.1.0/24 detail                # detail and extensive show why a route
+show route 10.1.1.0/24 extensive             # is or isn't active (Inactive reason)
 show route terse
 show route summary
 show route forwarding-table destination 10.1.1.1
@@ -546,8 +570,9 @@ set routing-options generate route 0.0.0.0/0
 ```
 
 ### Load balancing (ECMP)
-- By default, Junos installs **one** next hop per prefix in the forwarding table, even if the routing table has several equal-cost paths.
-- To install all ECMP next hops, export a `load-balance per-packet` policy to the forwarding table. Despite the name, it's **per-flow** hashing on modern platforms.
+- Juniper's docs describe **per-prefix** load balancing as the default: when the routing table has several equal-cost next hops, Junos installs **one** of them per prefix in the forwarding table (picked by a hash), spreading different prefixes across paths.
+- To install all equal-cost next hops and balance per flow, export a `load-balance per-packet` policy to the forwarding table. Juniper calls the name a historical misnomer: on current platforms it's **per-flow** hashing.
+- BGP also needs `multipath` to use several BGP paths. Hash fields, ECMP limits, and some switch platforms behave differently *(platform/release dependent)*, so check with `show route forwarding-table destination <prefix>`.
 ```
 set policy-options policy-statement LB then load-balance per-packet
 set routing-options forwarding-table export LB
@@ -556,7 +581,7 @@ set routing-options forwarding-table export LB
 ### Routing instances
 | Type | Use |
 |---|---|
-| **virtual-router** | Separate routing and forwarding tables. No RD/RT needed. Common for lab and VRF-lite style isolation. EX switches support only this type. |
+| **virtual-router** | Separate routing and forwarding tables. No RD/RT needed. The usual choice for lab and VRF-lite style isolation. On many EX models it's the main or only L3 instance type, but **EX9200 supports `vrf`** (L3VPN, EVPN-IRB). Support is *(platform/release dependent)*, so check Feature Explorer. |
 | **vrf** | L3VPN (needs route-distinguisher, vrf-target) |
 | forwarding | Filter-based forwarding |
 | virtual-switch, vpls, evpn, mac-vrf, l2vpn | L2 services |
@@ -569,7 +594,12 @@ ping 10.3.3.1 routing-instance CUST-A
 ```
 
 ### Router ID and autonomous system
-- Router ID defaults to the **lo0 address**, or else the first interface address. Set it explicitly: `set routing-options router-id 192.168.255.1`
+- **Router ID** (IPv4) selection order per Juniper's `router-id` reference:
+  1. The configured `router-id`
+  2. The instance's **first loopback address**, or its `primary` address if one is configured
+  3. Otherwise, from local interface addresses, a non-point-to-point address is preferred over a point-to-point one
+  4. From those, the **numerically lowest** address
+- Older Junos docs describe this differently (e.g. "first interface to come online"), so **set it explicitly** for predictability: `set routing-options router-id 192.168.255.1`. Note the contrast with IOS, which prefers the *highest* loopback.
 - `set routing-options autonomous-system 65001`
 
 ### OSPF quick reference
@@ -582,7 +612,11 @@ show ospf interface
 show ospf database
 show route protocol ospf
 ```
-- Areas are written in dotted-decimal (`0.0.0.0` = backbone). Hello/Dead timers default to 10/40s on broadcast links. IP protocol 89. Neighbor states: Down → Init → 2Way → ExStart → Exchange → Loading → **Full**.
+- Areas are written in dotted-decimal (`0.0.0.0` = backbone). Hello/Dead timers default to 10/40s on broadcast and point-to-point links. IP protocol 89.
+- Neighbor states (RFC 2328 §10.1): Down → (Attempt) → Init → 2-Way → ExStart → Exchange → Loading → Full
+  - **Attempt** applies only to manually configured neighbors on **NBMA** networks.
+  - **2-Way is a normal final state** between two DROthers on broadcast/NBMA segments. Routers go Full only with the DR and BDR. On point-to-point links, every neighbor should reach Full.
+  - Stuck in ExStart or Exchange often means an MTU mismatch. Stuck in Init means hellos are one-way.
 - OSPF's default **export** policy is reject. To advertise static or direct routes into OSPF, you need an export policy.
 
 ### BGP quick reference
@@ -681,9 +715,14 @@ set protocols ospf export EXPORT-STATIC
 - Multiple filters: `filter input-list [ F1 F2 ]` evaluates them in order, like one long filter.
 
 ### Protecting the Routing Engine
-- Apply an **input filter on `lo0`**. It covers **all host-bound traffic** no matter which interface it arrives on. Transit traffic isn't affected.
+- Apply an **input filter on `lo0`**. It filters **traffic destined for the RE** that arrives on network (revenue) interfaces. Transit traffic isn't affected.
+- Scope caveats *(platform/release dependent)*:
+  - **Management port:** in classic Junos OS, the lo0 filter also applies to management-interface traffic. In **Junos OS Evolved it doesn't**, so you must apply a separate filter on the management interface.
+  - **Routing instances:** instances can have their own lo0 units and filters. A filter on lo0.0 isn't automatically applied to other instances' units, so use an `apply-groups` pattern or explicit config. On EX switches other than EX9200, the docs say per-VRF loopback filtering isn't supported (filters apply to lo0 as a whole).
 - **Allow what the RE needs** (SSH from management subnets, routing protocols, NTP, SNMP, ICMP, DNS replies, BFD), then discard the rest. Otherwise you'll break OSPF/BGP or lock yourself out. Use `commit confirmed`.
+Illustrative and incomplete: a real RE filter also needs NTP, DNS, SNMP, BFD, and so on, as your design requires.
 ```
+set policy-options prefix-list MGMT 192.0.2.0/24
 set firewall family inet filter PROTECT-RE term SSH from source-prefix-list MGMT
 set firewall family inet filter PROTECT-RE term SSH from protocol tcp
 set firewall family inet filter PROTECT-RE term SSH from destination-port ssh
@@ -700,7 +739,7 @@ set firewall family inet filter PROTECT-RE term DENY then count DENIED
 set firewall family inet filter PROTECT-RE term DENY then discard
 set interfaces lo0 unit 0 family inet filter input PROTECT-RE
 ```
-- Applying a filter: `set interfaces <if> unit <n> family inet filter (input | output) <name>`
+- Applying a filter: `set interfaces <if> unit <n> family inet filter input <name>` (or `output <name>`)
 - Verify: `show firewall` (counters), `show firewall filter PROTECT-RE`, `show firewall log` (with the `log` action), `clear firewall all`
 
 ### Policers
@@ -723,7 +762,104 @@ set interfaces ge-0/0/1 unit 0 family inet rpf-check mode loose
 
 ---
 
-## 8. Numbers to memorize
+## 8. Coming from Cisco IOS-XE
+
+Behavioral differences that trip up experienced Cisco engineers. Defaults can change with platform and release, so verify on your gear.
+
+| Topic | Cisco IOS-XE | Junos | The trap |
+|---|---|---|---|
+| Applying config | Changes take effect as you type (running-config) | Edit a **candidate**, then **`commit`**. `commit confirmed` gives an automatic undo. | Typing a change does nothing until you commit. |
+| Route ranking | **Administrative distance** | **Preference** (lower wins in both) | Same idea, different numbers |
+| Static route | AD **1** | Preference **5** | |
+| eBGP / iBGP | **20 / 200** | **170 / 170** | In Junos, an OSPF external route (150) beats eBGP (170). In IOS, eBGP (20) beats OSPF (110). |
+| OSPF | **110** for all OSPF routes | **10** internal / **150** external | |
+| ECMP | `maximum-paths`: default **4** for most IGPs, **1** for BGP. IGP ECMP is installed automatically. | RIB keeps all paths, but the FIB gets **one next hop per prefix** until you export `load-balance per-packet` to the forwarding table. BGP also needs `multipath`. *(platform/release dependent)* | "Why is only one link busy?" |
+| Packet filter | ACL with **implicit deny** | Firewall filter with **implicit discard**. A term with only `count`/`log` **implicitly accepts**. | A counting term silently accepts everything after it |
+| Routing policy | **Route-maps**. End-of-map behavior depends on the application: no match = not redistributed, but PBR falls back to normal routing. | **Policy statements → terms → policy chains**. No match falls through to the **protocol's default policy**, which may *accept* (BGP import, BGP export of BGP routes). | Don't assume an implicit deny. End policies with an explicit `then reject` when you mean it. |
+| Advertising into OSPF | `redistribute` (+ route-map) | **Export policy** on `protocols ospf` | No `redistribute` command |
+| Enabling OSPF on links | `network` statements or interface `ip ospf` | List interfaces under `protocols ospf area` | |
+| VRF-lite | `vrf definition` | Usually a **`virtual-router`** routing instance (`vrf` is for L3VPN) | Table names: `NAME.inet.0` |
+| Control-plane protection | **CoPP** (MQC policy on `control-plane`) | Usually an **input firewall filter on lo0**, often with policers. Junos Evolved adds a separate management-interface filter. | Forget OSPF/BGP terms and you'll drop your adjacencies. |
+| Router ID (no explicit ID) | Highest loopback, then highest interface IP | First loopback (or primary), then lowest qualifying interface IP | Opposite tiebreak. Set it explicitly on both. |
+| Interface address | On the interface | On a **logical unit** (`unit 0 family inet`) | Even simple routed ports need `unit 0` |
+| Show running config | `show running-config` | `show configuration`, or `show` in config mode. `\| display set` gives flat commands. | |
+
+---
+
+## 9. Prediction exercises
+
+Predict the outcome before you read the answer. Each one targets a Junos behavior that differs from IOS or is easy to get wrong.
+
+### 9.1 Policy evaluation: a modifying-only term
+```
+set policy-options policy-statement STATIC-TO-OSPF term T1 from protocol static
+set policy-options policy-statement STATIC-TO-OSPF term T1 from route-filter 10.0.0.0/8 orlonger
+set policy-options policy-statement STATIC-TO-OSPF term T1 then metric 50
+set protocols ospf export STATIC-TO-OSPF
+```
+Static route 10.1.0.0/16 is active. **Is it advertised into OSPF?**
+
+<details><summary>Expected result</summary>
+
+**No.** T1 matches but only sets a metric (non-terminating), so evaluation continues. No further terms or policies exist, so OSPF's **default export policy (reject)** applies. Fix: add `then accept` to T1.
+References: [Summary of Routing Policy Actions](https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/concept/policy-default-actions-default-policies.html), [Default Routing Policies](https://www.juniper.net/documentation/en_US/junos/topics/concept/policy-routing-policies-actions-defaults.html)
+</details>
+
+### 9.2 Route preference vs longest-prefix match
+The router has a static route **10.0.0.0/8** (preference 5) and an OSPF route **10.1.1.0/24** (preference 10). **Which route forwards a packet to 10.1.1.5?**
+
+<details><summary>Expected result</summary>
+
+**The OSPF /24.** Forwarding always uses the **longest matching prefix**. Preference only picks between routes to the **same** prefix. If both routes were 10.1.1.0/24, the static route (5) would win.
+Reference: [Understanding Route Preference Values](https://www.juniper.net/documentation/en_US/junos/topics/reference/general/routing-protocols-default-route-preference-values.html)
+</details>
+
+### 9.3 Candidate configuration and rollback
+You change the hostname (uncommitted), then run `rollback 1` and walk away **without committing**. **What is the active hostname? What happened to your hostname change?**
+
+<details><summary>Expected result</summary>
+
+The **active config is unchanged**. `rollback n` only loads into the **candidate**. Your uncommitted hostname edit was **overwritten** in the candidate by the rollback 1 contents. Nothing changes on the box until `commit`. If you then commit, the old active config becomes the new rollback 1.
+Reference: [Commit the Configuration](https://www.juniper.net/documentation/en_US/junos/topics/topic-map/junos-configuration-commit.html)
+</details>
+
+### 9.4 Firewall filter: action modifiers and implicit accept
+```
+set firewall family inet filter F term COUNT-ALL then count all-pkts
+set firewall family inet filter F term BLOCK-TELNET from protocol tcp
+set firewall family inet filter F term BLOCK-TELNET from destination-port telnet
+set firewall family inet filter F term BLOCK-TELNET then discard
+set interfaces ge-0/0/1 unit 0 family inet filter input F
+```
+**Is inbound Telnet on ge-0/0/1 blocked?**
+
+<details><summary>Expected result</summary>
+
+**No.** COUNT-ALL has no `from` (matches everything) and only a non-terminating action (`count`), which implies **accept**. Evaluation stops there, so BLOCK-TELNET is never reached. Fix: add `then next term` to COUNT-ALL, or reorder the terms.
+Reference: [Stateless Firewall Filter Components](https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/concept/firewall-filter-components.html)
+</details>
+
+### 9.5 Router ID selection
+No `router-id` is configured. Addresses: `lo0.0` 192.168.255.9/32, `ge-0/0/0.0` 10.0.0.1/24, `ge-0/0/1.0` 172.16.0.1/30. **What router ID do OSPF and BGP use?**
+
+<details><summary>Expected result</summary>
+
+**192.168.255.9.** The instance's first loopback address is preferred over interface addresses. IOS would also pick the loopback here, but for a different reason (highest loopback). Best practice on both: configure it explicitly.
+Reference: [router-id](https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/router-id-edit-routing-options.html)
+</details>
+
+### 9.6 Authentication fallback
+`set system authentication-order [ radius password ]`. RADIUS is reachable and **rejects** user `alice`, who also has a correct local password. **Can she log in?**
+
+<details><summary>Expected result</summary>
+
+**Yes.** `password` is in the order, so a reject falls through to local authentication. With `[ radius ]` alone, the reject would end the attempt. If RADIUS had **not responded**, local would be tried either way.
+Reference: [Authentication Order for RADIUS, TACACS+, and Local Password](https://www.juniper.net/documentation/us/en/software/junos/user-access/topics/topic-map/junos-os-authentication-order.html)
+</details>
+
+---
+
+## 10. Numbers to memorize
 
 | Fact | Value |
 |---|---|
@@ -747,11 +883,13 @@ set interfaces ge-0/0/1 unit 0 family inet rpf-check mode loose
 
 ---
 
-## 9. Sources
+## 11. Sources
 
 Exam details
-- [Juniper: JNCIA-Junos certification page](https://www.juniper.net/us/en/training/certification/resources/jncip-dc/) (exam code JN0-106)
-- [JN0-106 exam guide (open-exam-prep)](https://open-exam-prep.com/blog/jncia-junos-exam-guide-2026): changeover date, format, Junos 21.2
+- [Juniper: Junos, Associate (JNCIA-Junos) certification page](https://www.juniper.net/us/en/training/certification/tracks/junos/jncia-junos.html): JN0-106, 65 questions, 90 min, Junos OS 21.2, no prerequisite
+- [Juniper: Enterprise Routing & Switching track](https://www.juniper.net/us/en/training/certification/certification-tracks/ent-routing-switching-track/): JNCIA-Junos's place in the R&S (Enterprise & SP) and Data Center tracks
+- [Juniper Certification News](https://www.juniper.net/us/en/training/news.html): JN0-105 EOL April 5, 2026; new exam April 6, 2026
+- [JN0-106 exam guide (open-exam-prep, third party)](https://open-exam-prep.com/blog/jncia-junos-exam-guide-2026): cost
 
 Juniper TechLibrary
 - [Junos OS Architecture Overview](https://www.juniper.net/documentation/en_US/junos/topics/concept/junos-software-architecture.html)
@@ -776,5 +914,17 @@ Juniper TechLibrary
 - [How Firewall Filters Evaluate Packets](https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/concept/firewall-filter-stateless-evaluate-packets.html) · [Firewall Filter Components](https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/concept/firewall-filter-components.html)
 - [Example: lo0 filter blocking Telnet/SSH](https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/example/firewall-filter-stateless-example-trusted-source-block-telnet-and-ssh-access.html)
 - [Unicast RPF (routers)](https://www.juniper.net/documentation/en_US/junos/topics/task/configuration/interfaces-configuring-unicast-rpf.html)
+
+Added during the 2026-11-28 technical review
+- [router-id statement](https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/router-id-edit-routing-options.html): router ID selection order
+- [Load Balancing for a BGP Session](https://www.juniper.net/documentation/us/en/software/junos/bgp/topics/topic-map/load-balancing-bgp-session.html): per-prefix default, "per-packet" misnomer
+- [Authentication Order (Junos OS Evolved; same behavior as Junos OS)](https://www.juniper.net/documentation/us/en/software/junos/user-access-evo/user-access/topics/topic-map/junos-os-authentication-order.html)
+- [Stateless Firewall Filter Overview](https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/concept/firewall-filter-overview.html): lo0 vs management filtering on Junos OS Evolved
+- [Routing Instances in Layer 3 VPNs: platform-specific behavior](https://www.juniper.net/documentation/us/en/software/junos/vpn-l3/topics/topic-map/l3-vpns-routing-instances.html): EX per-VRF lo0 filtering
+- [instance-type (EX9200)](https://juniper.net/documentation/us/en/software/junos/ex9200-vpn-l2/mpls/topics/ref/statement/instance-type-edit-routing-instances-vp.html): `vrf` support on EX9200
+- [request system zeroize](https://origin-www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/request-system-zeroize.html) · [Configure Junos OS on the EX4400 (factory-default vs zeroize)](https://www.juniper.net/documentation/us/en/hardware/ex4400/topics/topic-map/ex4400-configure-junos-os.html)
+- [Commit a private copy (Junos XML protocol)](https://www.juniper.net/documentation/us/en/software/junos/junos-xml-protocol/topics/task/junos-xml-protocol-configuration-committing-private-copy.html)
+- [RFC 2328 OSPFv2](https://www.rfc-editor.org/rfc/rfc2328) (§10.1 neighbor states) · [RFC 3021 /31 links](https://www.rfc-editor.org/rfc/rfc3021) · [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737) / [RFC 3849](https://www.rfc-editor.org/rfc/rfc3849) documentation prefixes
+- Cisco comparison: [IOS-XE 17 IP Routing (administrative distance)](https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing/m_iri-ip-prot-indep-0.html) · [Understand Administrative Distance](https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/15986-admin-distance.html) · [Equal-cost paths / maximum-paths (Catalyst 9500, IOS-XE)](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/16-9/configuration_guide/rtng/b_169_rtng_9500_cg/protocol_independent_features.html) · [Route maps with redistribution](https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/49111-route-map-bestp.html) · [IOS-XE 17 Control Plane Policing](https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/qos/b-quality-of-service/m_qos-plcshp-ctrl-pln-plc-0.html)
 
 Standards: [RFC 826 ARP](https://www.rfc-editor.org/rfc/rfc826) · [RFC 9293 TCP](https://www.rfc-editor.org/rfc/rfc9293) · [RFC 8200 IPv6](https://www.rfc-editor.org/rfc/rfc8200) · [RFC 4632 CIDR](https://www.rfc-editor.org/rfc/rfc4632)
