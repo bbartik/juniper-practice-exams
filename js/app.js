@@ -100,23 +100,42 @@
   }
 
   // ---------- loading ----------
+  async function getJSON(url) {
+    // Cache-bust so phones don't pair a stale cached file with new code.
+    const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function showLoadError(err) {
+    render(el("div", { class: "card" },
+      el("strong", { class: "fail" }, "Couldn't load the exams."),
+      el("p", { class: "note" }, String(err && err.message || err)),
+      el("button", { class: "btn primary", type: "button", onclick: () => location.reload() }, "Try again")));
+  }
+
   async function init() {
+    render(el("p", { class: "note" }, "Loading…"));
     try {
-      state.exams = await (await fetch("data/exams.json", { cache: "no-cache" })).json();
+      state.exams = await getJSON("data/exams.json");
+      let lastId = null;
+      try { lastId = localStorage.getItem("jpe:lastExam"); } catch { /* storage blocked */ }
+      await selectExam(state.exams.find((x) => x.id === lastId) || state.exams[0]);
+      showHome();
     } catch (e) {
-      render(el("div", { class: "card" }, "Couldn't load the exam list. ", String(e)));
-      return;
+      showLoadError(e);
     }
-    const lastId = localStorage.getItem("jpe:lastExam");
-    await selectExam(state.exams.find((x) => x.id === lastId) || state.exams[0]);
-    showHome();
   }
 
   async function selectExam(exam) {
     state.exam = exam;
-    state.bank = await (await fetch(exam.file, { cache: "no-cache" })).json();
+    state.bank = await getJSON(exam.file);
     try { localStorage.setItem("jpe:lastExam", exam.id); } catch { /* ignore */ }
   }
+
+  window.addEventListener("error", (e) => {
+    if (!app.children.length || app.textContent === "Loading…") showLoadError(e.message);
+  });
 
   // ---------- home ----------
   function showHome() {
