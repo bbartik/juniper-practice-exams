@@ -12,6 +12,9 @@ A mobile-friendly practice exam app for Juniper certifications. It's a static si
 - Options are shuffled on every attempt; multi-answer ("choose two") questions are supported
 - Light and dark mode
 
+## Study guides
+- [JNCIA-Junos (JN0-106)](study-guides/JNCIA-Junos.md): facts, figures, and commands by exam objective
+
 ## Exams
 | Exam | Code | Questions |
 |---|---|---|
@@ -29,12 +32,14 @@ Edit `data/<exam>.json`:
   "options": ["A", "B", "C", "D"],
   "answer": [1],
   "type": "single",
-  "explanation": "Why B is right."
+  "explanation": "Why B is right.",
+  "refs": [{ "title": "Doc page title", "url": "https://..." }]
 }
 ```
 
 - `answer` holds zero-based indices into `options`. For "choose two" questions, list two indices and set `"type": "multi"`.
 - `type` is optional; it's inferred from the number of answers.
+- `refs` is optional; the links appear under the explanation.
 
 ## Adding an exam
 1. Create `data/<exam-id>.json` with `objectives` and `questions`.

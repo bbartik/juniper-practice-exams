@@ -6,6 +6,7 @@
     "file": "data/jncia-junos.json",
     "examQuestions": 65,
     "examMinutes": 90,
-    "targetPct": 70
+    "targetPct": 70,
+    "studyGuide": "https://github.com/bbartik/juniper-practice-exams/blob/main/study-guides/JNCIA-Junos.md"
   }
 ]

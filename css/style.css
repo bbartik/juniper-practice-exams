@@ -133,6 +133,10 @@ pre.code {
 .review-item .q { font-weight: 600; margin-bottom: 6px; }
 .review-item .a { color: var(--muted); }
 .note { font-size: 13px; color: var(--muted); }
+a { color: var(--accent); }
+a.btn { text-decoration: none; }
+.refs { margin-top: 10px; font-size: 14px; line-height: 1.6; }
+.refs a { word-break: break-word; }
 .flag { float: right; background: none; border: 0; font-size: 14px; color: var(--muted); cursor: pointer; padding: 0; }
 .flag.on { color: var(--accent); font-weight: 700; }
 .navgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }

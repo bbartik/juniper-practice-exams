@@ -41,6 +41,9 @@ def validate_bank(path: Path) -> list[str]:
             errors.append(f"{where}: answer must be a non-empty list of unique indices")
         if any(not isinstance(a, int) or not 0 <= a < len(opts) for a in ans):
             errors.append(f"{where}: answer index out of range")
+        for r in q.get("refs", []):
+            if not r.get("title") or not str(r.get("url", "")).startswith("https://"):
+                errors.append(f"{where}: each ref needs a title and an https:// url")
         qtype = q.get("type", "multi" if len(ans) > 1 else "single")
         if qtype == "single" and len(ans) != 1:
             errors.append(f"{where}: single-answer question has {len(ans)} answers")

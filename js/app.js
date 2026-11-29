@@ -46,7 +46,7 @@
       else if (v === true) n.setAttribute(k, "");
       else if (v !== false && v != null) n.setAttribute(k, v);
     }
-    for (const kid of kids.flat()) {
+    for (const kid of kids.flat(Infinity)) {
       if (kid == null || kid === false) continue;
       n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
     }
@@ -64,9 +64,19 @@
   const objName = (id) => (state.bank.objectives.find((o) => o.id === id) || { name: id }).name;
   const LETTERS = "ABCDEFGH";
   const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  const refLinks = (q) =>
+    q.refs && q.refs.length
+      ? el("div", { class: "refs" },
+          el("span", { class: "note" }, "Learn more: "),
+          q.refs.map((r, i) => [
+            i ? el("span", { class: "note" }, " · ") : null,
+            el("a", { href: r.url, target: "_blank", rel: "noopener" }, r.title),
+          ]))
+      : null;
 
   function render(...nodes) {
-    app.replaceChildren(...nodes);
+    // Optional sections return null; drop them so they don't render as the text "null".
+    app.replaceChildren(...nodes.flat().filter((n) => n != null && n !== false));
     window.scrollTo(0, 0);
   }
 
@@ -146,6 +156,10 @@
       el("h1", {}, `${exam.name} `, el("span", { class: "tag" }, exam.code)),
       el("p", { class: "sub" }, `${bank.questions.length} questions in the bank · ${seen} attempted`),
       examPicker,
+      exam.studyGuide
+        ? el("a", { class: "btn", href: exam.studyGuide, target: "_blank", rel: "noopener" },
+            "📘 Study guide", el("small", {}, "Facts, figures, and commands by exam objective"))
+        : null,
 
       el("h2", {}, "Practice"),
       el("div", { class: "card" },
@@ -286,7 +300,8 @@
       footer = el("div", {},
         el("div", { class: `card explain ${correct ? "good" : "bad"}` },
           el("strong", { class: correct ? "pass" : "fail" }, correct ? "Correct" : `Incorrect — answer: ${q.answer.map((a) => LETTERS[a]).join(", ")}`),
-          q.explanation),
+          q.explanation,
+          refLinks(q)),
         el("button", { class: "btn primary", type: "button", onclick: nextPractice },
           s.index < s.questions.length - 1 ? "Next question" : "See results"));
     }
@@ -409,7 +424,8 @@
                 r.q.code ? el("pre", { class: "code" }, r.q.code) : null,
                 el("div", { class: "fail" }, "Your answer: ", r.chosen.length ? r.chosen.map((i) => r.q.options[i]).join("; ") : "(none)"),
                 el("div", { class: "pass" }, "Correct: ", r.q.answer.map((i) => r.q.options[i]).join("; ")),
-                el("p", { class: "a" }, r.q.explanation))))
+                el("p", { class: "a" }, r.q.explanation),
+                refLinks(r.q))))
         : el("p", {}, "Clean sweep. Nothing to review."),
       el("button", { class: "btn ghost", type: "button", onclick: showHome }, "Back to home"),
     );
